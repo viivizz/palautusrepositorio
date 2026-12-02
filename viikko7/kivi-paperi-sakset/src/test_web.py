@@ -8,29 +8,39 @@ from web import PELIT, app
 
 
 class GameEndTests(unittest.TestCase):
-    def test_peli_paattyy_viiteen_voittoon_molemmilla_pelaajilla_kaikissa_muodoissa(self):
+    @staticmethod
+    def _kirjaa_voitto(peli, voittaja):
+        if voittaja == "eka":
+            peli.pelaa_kierros("k", "s")
+        else:
+            peli.pelaa_kierros("s", "k")
+
+    def test_molemmat_pelaajat_voittavat_kaikissa_pelimuodoissa(self):
         testitapaukset = (
-            ("a", [("k", "s")] * 5, "eka"),
-            ("a", [("s", "k")] * 5, "toka"),
+            ("a", [("k", "s")] * 3, "eka", (3, 0)),
+            ("a", [("s", "k")] * 3, "toka", (0, 3)),
             (
                 "b",
-                [("s", None), ("k", None), ("p", None), ("s", None), ("k", None)],
+                [("s", None), ("k", None), ("p", None)],
                 "eka",
+                (3, 0),
             ),
             (
                 "b",
-                [("k", None), ("p", None), ("s", None), ("k", None), ("p", None)],
+                [("k", None), ("p", None), ("s", None)],
                 "toka",
+                (0, 3),
             ),
             (
                 "c",
-                [("s", None), ("k", None), ("s", None), ("s", None), ("s", None), ("s", None), ("s", None)],
+                [("s", None), ("k", None), ("s", None), ("s", None), ("s", None)],
                 "eka",
+                (3, 1),
             ),
-            ("c", [("k", None)] * 6, "toka"),
+            ("c", [("k", None)] * 4, "toka", (0, 3)),
         )
 
-        for pelimuoto, siirrot, voittaja in testitapaukset:
+        for pelimuoto, siirrot, voittaja, pisteet in testitapaukset:
             with self.subTest(pelimuoto=pelimuoto, voittaja=voittaja):
                 peli = luo_peli(pelimuoto)
 
@@ -42,34 +52,70 @@ class GameEndTests(unittest.TestCase):
                 self.assertTrue(peli.peli_paattynyt)
                 self.assertEqual(voittaja, peli.voittaja)
                 self.assertEqual(
-                    5,
-                    peli.tuomari.ekan_pisteet
-                    if voittaja == "eka"
-                    else peli.tuomari.tokan_pisteet,
+                    pisteet,
+                    (peli.tuomari.ekan_pisteet, peli.tuomari.tokan_pisteet),
                 )
                 with self.assertRaisesRegex(ValueError, "Peli on jo päättynyt"):
                     peli.pelaa_kierros("k", "s")
 
+    def test_voittoraja_ja_johtoehto(self):
+        testitapaukset = (
+            ("3-0 päättyy", ["eka"] * 3, (3, 0), True, None, (3, 0), "eka"),
+            ("3-1 päättyy", ["eka", "eka", "toka", "eka"], (3, 1), True, None, (3, 1), "eka"),
+            ("3-2 jatkuu", ["eka", "toka", "eka", "toka", "eka"], (3, 2), False, "eka", (4, 2), "eka"),
+            ("4-3 jatkuu", ["eka", "toka", "eka", "toka", "eka", "toka", "eka"], (4, 3), False, "eka", (5, 3), "eka"),
+            ("4-2 päättyy", ["eka", "toka", "eka", "toka", "eka", "eka"], (4, 2), True, None, (4, 2), "eka"),
+            ("0-3 päättyy", ["toka"] * 3, (0, 3), True, None, (0, 3), "toka"),
+            ("1-3 päättyy", ["toka", "toka", "eka", "toka"], (1, 3), True, None, (1, 3), "toka"),
+            ("2-3 jatkuu", ["eka", "toka", "eka", "toka", "toka"], (2, 3), False, "toka", (2, 4), "toka"),
+            ("3-4 jatkuu", ["eka", "toka", "eka", "toka", "toka", "eka", "toka"], (3, 4), False, "toka", (3, 5), "toka"),
+            ("2-4 päättyy", ["eka", "toka", "eka", "toka", "toka", "toka"], (2, 4), True, None, (2, 4), "toka"),
+        )
+
+        for nimi, voittajat, valipisteet, paattynyt, lisavoittaja, loppupisteet, voittaja in testitapaukset:
+            with self.subTest(tilanne=nimi):
+                peli = luo_peli("a")
+                for era in voittajat:
+                    self._kirjaa_voitto(peli, era)
+
+                self.assertEqual(
+                    valipisteet,
+                    (peli.tuomari.ekan_pisteet, peli.tuomari.tokan_pisteet),
+                )
+                self.assertEqual(paattynyt, peli.peli_paattynyt)
+                self.assertEqual(voittaja if paattynyt else None, peli.voittaja)
+
+                if lisavoittaja:
+                    self._kirjaa_voitto(peli, lisavoittaja)
+                    self.assertTrue(peli.peli_paattynyt)
+                    self.assertEqual(voittaja, peli.voittaja)
+                    self.assertEqual(
+                        loppupisteet,
+                        (peli.tuomari.ekan_pisteet, peli.tuomari.tokan_pisteet),
+                    )
+
     def test_tasapelit_eivat_kerry_voitoiksi(self):
         peli = luo_peli("a")
-        for _ in range(4):
-            peli.pelaa_kierros("k", "s")
+        for voittaja in ("eka", "eka", "toka"):
+            self._kirjaa_voitto(peli, voittaja)
         for _ in range(6):
             peli.pelaa_kierros("p", "p")
 
         self.assertFalse(peli.peli_paattynyt)
+        self.assertEqual((2, 1), (peli.tuomari.ekan_pisteet, peli.tuomari.tokan_pisteet))
         peli.pelaa_kierros("k", "s")
         self.assertEqual("eka", peli.voittaja)
 
-    def test_komentorivipeli_ei_kysy_seuraavaa_kierrosta_viidennen_voiton_jalkeen(self):
+    def test_komentorivipeli_ei_kysy_seuraavaa_kierrosta_ratkaisun_jalkeen(self):
         peli = luo_peli("a")
-        syotteet = ["k", "s"] * 5
+        syotteet = ["k", "s", "k", "s", "s", "k", "k", "s"]
 
         with patch("builtins.input", side_effect=syotteet) as syota, redirect_stdout(io.StringIO()):
             peli.pelaa()
 
-        self.assertEqual(10, syota.call_count)
+        self.assertEqual(8, syota.call_count)
         self.assertTrue(peli.peli_paattynyt)
+        self.assertEqual((3, 1), (peli.tuomari.ekan_pisteet, peli.tuomari.tokan_pisteet))
 
 
 class WebGameTests(unittest.TestCase):
@@ -148,15 +194,17 @@ class WebGameTests(unittest.TestCase):
 
     def test_web_peli_nayttaa_voittajan_eika_salli_lisakierroksia(self):
         self._aloita_peli("a")
-        for _ in range(5):
+        siirrot = (("k", "s"), ("k", "s"), ("s", "k"), ("k", "s"))
+        for eka, toka in siirrot:
             response = self.client.post(
                 "/pelaa",
-                data={"ekan_siirto": "k", "tokan_siirto": "s"},
+                data={"ekan_siirto": eka, "tokan_siirto": toka},
                 follow_redirects=True,
             )
 
         html = response.get_data(as_text=True)
-        self.assertIn("Pelaaja 1 voitti viidellä voitolla!", html)
+        self.assertRegex(html, r'<span class="score-label">Pelaaja 1</span>\s*<strong>3</strong>')
+        self.assertRegex(html, r'<span class="score-label">Pelaaja 2</span>\s*<strong>1</strong>')
         self.assertNotIn('action="/pelaa"', html)
 
         response = self.client.post(
@@ -167,7 +215,35 @@ class WebGameTests(unittest.TestCase):
         self.assertIn("Peli on jo päättynyt.", response.get_data(as_text=True))
         with self.client.session_transaction() as browser_session:
             peli_id = browser_session["peli_id"]
-        self.assertEqual(5, PELIT[peli_id].peli.tuomari.ekan_pisteet)
+        self.assertEqual((3, 1), (
+            PELIT[peli_id].peli.tuomari.ekan_pisteet,
+            PELIT[peli_id].peli.tuomari.tokan_pisteet,
+        ))
+
+    def test_web_peli_jatkuu_tilanteessa_3_2_ja_paattyy_tilanteessa_4_2(self):
+        self._aloita_peli("a")
+        siirrot = (("k", "s"), ("s", "k"), ("k", "s"), ("s", "k"), ("k", "s"))
+        for eka, toka in siirrot:
+            response = self.client.post(
+                "/pelaa",
+                data={"ekan_siirto": eka, "tokan_siirto": toka},
+                follow_redirects=True,
+            )
+
+        html = response.get_data(as_text=True)
+        self.assertRegex(html, r'<span class="score-label">Pelaaja 1</span>\s*<strong>3</strong>')
+        self.assertRegex(html, r'<span class="score-label">Pelaaja 2</span>\s*<strong>2</strong>')
+        self.assertIn('action="/pelaa"', html)
+
+        response = self.client.post(
+            "/pelaa",
+            data={"ekan_siirto": "k", "tokan_siirto": "s"},
+            follow_redirects=True,
+        )
+        html = response.get_data(as_text=True)
+        self.assertRegex(html, r'<span class="score-label">Pelaaja 1</span>\s*<strong>4</strong>')
+        self.assertRegex(html, r'<span class="score-label">Pelaaja 2</span>\s*<strong>2</strong>')
+        self.assertNotIn('action="/pelaa"', html)
 
     def test_uusi_peli_nollaa_tilan_kaikissa_pelimuodoissa(self):
         for pelimuoto in ("a", "b", "c"):

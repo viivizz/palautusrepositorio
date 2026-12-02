@@ -29,12 +29,19 @@ Player Versus Player Updates Scoreboard
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 1</span>\\s*<strong>1</strong>
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tasapelit</span>\\s*<strong>0</strong>
 
-Player Versus Player Game Ends At Five Wins
+Player Versus Player Continues At 3-2 And Ends At 4-2
     Start Game    a
-    FOR    ${round}    IN RANGE    5
-        ${response}=    Submit Moves    k    s
-    END
-    Should Contain    ${response.text}    Pelaaja 1 voitti viidellä voitolla!
+    Submit Moves    k    s
+    Submit Moves    s    k
+    Submit Moves    k    s
+    Submit Moves    s    k
+    ${response}=    Submit Moves    k    s
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 1</span>\\s*<strong>3</strong>
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 2</span>\\s*<strong>2</strong>
+    Should Contain    ${response.text}    action="/pelaa"
+    ${response}=    Submit Moves    k    s
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 1</span>\\s*<strong>4</strong>
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 2</span>\\s*<strong>2</strong>
     Should Not Contain    ${response.text}    action="/pelaa"
 
 Standard AI Accepts Player Move And Updates Scoreboard
@@ -42,12 +49,13 @@ Standard AI Accepts Player Move And Updates Scoreboard
     ${response}=    Submit Moves    k
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tietokone</span>\\s*<strong>1</strong>
 
-Standard AI Game Ends At Five Wins
+Standard AI Game Ends At 3-0
     Start Game    b
-    FOR    ${move}    IN    s    k    p    s    k
-        ${response}=    Submit Moves    ${move}
-    END
-    Should Contain    ${response.text}    Pelaaja 1 voitti viidellä voitolla!
+    Submit Moves    s
+    Submit Moves    k
+    ${response}=    Submit Moves    p
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 1</span>\\s*<strong>3</strong>
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tietokone</span>\\s*<strong>0</strong>
     Should Not Contain    ${response.text}    action="/pelaa"
 
 Improved AI Accepts Player Move And Updates Scoreboard
@@ -55,12 +63,15 @@ Improved AI Accepts Player Move And Updates Scoreboard
     ${response}=    Submit Moves    k
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tasapelit</span>\\s*<strong>1</strong>
 
-Improved AI Game Ends At Five Wins
+Improved AI Game Ends At 3-1
     Start Game    c
-    FOR    ${move}    IN    s    k    s    s    s    s    s
-        ${response}=    Submit Moves    ${move}
-    END
-    Should Contain    ${response.text}    Pelaaja 1 voitti viidellä voitolla!
+    Submit Moves    s
+    Submit Moves    k
+    Submit Moves    s
+    Submit Moves    s
+    ${response}=    Submit Moves    s
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 1</span>\\s*<strong>3</strong>
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tietokone</span>\\s*<strong>1</strong>
     Should Not Contain    ${response.text}    action="/pelaa"
 
 New Game Button Resets Current Game
