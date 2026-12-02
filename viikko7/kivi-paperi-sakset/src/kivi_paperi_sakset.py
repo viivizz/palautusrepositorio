@@ -3,7 +3,8 @@ from tuomari import Tuomari
 
 
 class KiviPaperiSakset:
-    VOITTOJEN_TARVE = 5
+    VOITTOJEN_TARVE = 3
+    ETUMATKA=2
 
     def __init__(self):
         self.tuomari = Tuomari()
@@ -40,10 +41,14 @@ class KiviPaperiSakset:
 
     @property
     def voittaja(self):
-        if self.tuomari.ekan_pisteet >= self.VOITTOJEN_TARVE:
+        ero = self.tuomari.ekan_pisteet - self.tuomari.tokan_pisteet
+
+        if (self.tuomari.ekan_pisteet >= self.VOITTOJEN_TARVE and ero >= self.ETUMATKA):
             return "eka"
-        if self.tuomari.tokan_pisteet >= self.VOITTOJEN_TARVE:
+
+        if (self.tuomari.tokan_pisteet >= self.VOITTOJEN_TARVE and ero <= -self.ETUMATKA):
             return "toka"
+
         return None
 
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
