@@ -60,11 +60,11 @@
                 {% if pelitila.peli.peli_paattynyt %}
                     <p class="game-over" role="status">
                         {% if pelitila.peli.voittaja == "eka" %}
-                            Pelaaja 1 voitti viidellä voitolla!
+                            Pelaaja 1 voitti vähintään kolmella voitolla ja kahden voiton erolla!
                         {% elif pelitila.pelimuoto == "a" %}
-                            Pelaaja 2 voitti viidellä voitolla!
+                            Pelaaja 2 voitti vähintään kolmella voitolla ja kahden voiton erolla!
                         {% else %}
-                            Tietokone voitti viidellä voitolla!
+                            Tietokone voitti vähintään kolmella voitolla ja kahden voiton erolla!
                         {% endif %}
                     </p>
                 {% else %}
