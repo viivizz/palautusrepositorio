@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi, sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <p class="eyebrow">Klassinen peli</p>
+            <h1>Kivi, paperi, sakset</h1>
+            <p>Valitse pelimuoto ja pelaa kierros kerrallaan.</p>
+        </header>
+
+        {% with viestit = get_flashed_messages(with_categories=true) %}
+            {% if viestit %}
+                <section class="messages" aria-live="polite">
+                    {% for luokka, viesti in viestit %}
+                        <p class="message {{ luokka }}">{{ viesti }}</p>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        {% if pelitila %}
+            <section class="card game-card">
+                <div class="game-heading">
+                    <div>
+                        <p class="eyebrow">Pelimuoto</p>
+                        <h2>{{ pelimuodot[pelitila.pelimuoto] }}</h2>
+                    </div>
+                    <form action="{{ url_for('lopeta_peli') }}" method="post">
+                        <button class="button button-secondary" type="submit">Lopeta peli</button>
+                    </form>
+                </div>
+
+                <div class="scoreboard" aria-label="Pelitilanne">
+                    <div>
+                        <span class="score-label">Pelaaja 1</span>
+                        <strong>{{ pelitila.peli.tuomari.ekan_pisteet }}</strong>
+                    </div>
+                    <div>
+                        <span class="score-label">Tasapelit</span>
+                        <strong>{{ pelitila.peli.tuomari.tasapelit }}</strong>
+                    </div>
+                    <div>
+                        <span class="score-label">{% if pelitila.pelimuoto == "a" %}Pelaaja 2{% else %}Tietokone{% endif %}</span>
+                        <strong>{{ pelitila.peli.tuomari.tokan_pisteet }}</strong>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('pelaa_kierros') }}" method="post" class="play-form">
+                    <fieldset>
+                        <legend>{% if pelitila.pelimuoto == "a" %}Pelaajan 1 siirto{% else %}Valitse siirtosi{% endif %}</legend>
+                        <div class="move-options">
+                            {% for arvo, nimi in siirrot %}
+                                <label class="move-option">
+                                    <input type="radio" name="ekan_siirto" value="{{ arvo }}" required>
+                                    <span>{{ nimi }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    {% if pelitila.pelimuoto == "a" %}
+                        <fieldset>
+                            <legend>Pelaajan 2 siirto</legend>
+                            <div class="move-options">
+                                {% for arvo, nimi in siirrot %}
+                                    <label class="move-option">
+                                        <input type="radio" name="tokan_siirto" value="{{ arvo }}" required>
+                                        <span>{{ nimi }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+                    {% endif %}
+
+                    <button class="button button-primary" type="submit">Pelaa kierros</button>
+                </form>
+
+                {% if pelitila.kierrokset %}
+                    <section class="history">
+                        <h3>Viimeisimmät kierrokset</h3>
+                        <ol>
+                            {% for eka, toka in pelitila.kierrokset[-5:]|reverse %}
+                                <li>
+                                    <span>{{ {"k": "Kivi", "p": "Paperi", "s": "Sakset"}[eka] }}</span>
+                                    <span class="versus">–</span>
+                                    <span>{{ {"k": "Kivi", "p": "Paperi", "s": "Sakset"}[toka] }}</span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </section>
+                {% endif %}
+            </section>
+        {% else %}
+            <section class="card">
+                <h2>Aloita uusi peli</h2>
+                <p>Valitse vastustaja. Pelin tulos ja tekoälyn muisti säilyvät kierrosten välillä.</p>
+                <form action="{{ url_for('uusi_peli') }}" method="post" class="new-game-form">
+                    <label for="pelimuoto">Pelimuoto</label>
+                    <select id="pelimuoto" name="pelimuoto">
+                        {% for avain, nimi in pelimuodot.items() %}
+                            <option value="{{ avain }}">{{ nimi }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="button button-primary" type="submit">Aloita peli</button>
+                </form>
+            </section>
+        {% endif %}
+
+        <footer>
+            <p>Kivi voittaa sakset, sakset voittaa paperin ja paperi voittaa kiven.</p>
+        </footer>
+    </main>
+</body>
+</html>
