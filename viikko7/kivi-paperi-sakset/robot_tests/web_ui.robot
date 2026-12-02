@@ -29,15 +29,52 @@ Player Versus Player Updates Scoreboard
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 1</span>\\s*<strong>1</strong>
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tasapelit</span>\\s*<strong>0</strong>
 
+Player Versus Player Game Ends At Five Wins
+    Start Game    a
+    FOR    ${round}    IN RANGE    5
+        ${response}=    Submit Moves    k    s
+    END
+    Should Contain    ${response.text}    Pelaaja 1 voitti viidellä voitolla!
+    Should Not Contain    ${response.text}    action="/pelaa"
+
 Standard AI Accepts Player Move And Updates Scoreboard
     Start Game    b
     ${response}=    Submit Moves    k
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tietokone</span>\\s*<strong>1</strong>
 
+Standard AI Game Ends At Five Wins
+    Start Game    b
+    FOR    ${move}    IN    s    k    p    s    k
+        ${response}=    Submit Moves    ${move}
+    END
+    Should Contain    ${response.text}    Pelaaja 1 voitti viidellä voitolla!
+    Should Not Contain    ${response.text}    action="/pelaa"
+
 Improved AI Accepts Player Move And Updates Scoreboard
     Start Game    c
     ${response}=    Submit Moves    k
     Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tasapelit</span>\\s*<strong>1</strong>
+
+Improved AI Game Ends At Five Wins
+    Start Game    c
+    FOR    ${move}    IN    s    k    s    s    s    s    s
+        ${response}=    Submit Moves    ${move}
+    END
+    Should Contain    ${response.text}    Pelaaja 1 voitti viidellä voitolla!
+    Should Not Contain    ${response.text}    action="/pelaa"
+
+New Game Button Resets Current Game
+    Start Game    c
+    Submit Moves    s
+    Submit Moves    p
+    ${page}=    GET On Session    kps    /
+    Should Contain    ${page.text}    Aloita uusi peli
+    ${form}=    Create Dictionary    pelimuoto=c
+    ${response}=    POST On Session    kps    /uusi-peli    data=${form}
+    Should Contain    ${response.text}    Parannettu tekoäly
+    Should Not Contain    ${response.text}    Viimeisimmät kierrokset
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Pelaaja 1</span>\\s*<strong>0</strong>
+    Should Match Regexp    ${response.text}    (?s)<span class="score-label">Tietokone</span>\\s*<strong>0</strong>
 
 *** Keywords ***
 Start Web Application
@@ -58,6 +95,8 @@ Start Web Application
     ...    --port
     ...    5059
     ...    cwd=${PROJECT_ROOT}
+    ...    stdout=DEVNULL
+    ...    stderr=STDOUT
     Set Suite Variable    ${WEB_SERVER}    ${server}
     Create Session    kps    ${BASE_URL}
     Wait Until Keyword Succeeds    20 s    1 s    Web Application Is Ready

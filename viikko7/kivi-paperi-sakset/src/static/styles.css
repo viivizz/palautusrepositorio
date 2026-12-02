@@ -114,6 +114,12 @@ select:focus-visible {
     gap: 1rem;
 }
 
+.game-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .scoreboard {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -135,6 +141,15 @@ select:focus-visible {
 .score-label {
     color: #697187;
     font-size: 0.9rem;
+}
+
+.game-over {
+    padding: 1rem;
+    border-radius: 9px;
+    background: #eef0ff;
+    color: #343e9d;
+    font-weight: 700;
+    text-align: center;
 }
 
 .play-form {

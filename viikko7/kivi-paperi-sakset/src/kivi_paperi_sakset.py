@@ -3,11 +3,18 @@ from tuomari import Tuomari
 
 
 class KiviPaperiSakset:
+    VOITTOJEN_TARVE = 5
+
     def __init__(self):
         self.tuomari = Tuomari()
 
     def pelaa(self):
         tuomari = self.tuomari
+
+        if self.peli_paattynyt:
+            print("Kiitos!")
+            print(tuomari)
+            return
 
         ekan_siirto = self._ensimmaisen_siirto()
         tokan_siirto = self._toisen_siirto(ekan_siirto)
@@ -17,6 +24,9 @@ class KiviPaperiSakset:
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
 
+            if self.peli_paattynyt:
+                break
+
             ekan_siirto = self._ensimmaisen_siirto()
             tokan_siirto = self._toisen_siirto(ekan_siirto)
             self._ilmoita_toisen_siirto(tokan_siirto)
@@ -24,7 +34,22 @@ class KiviPaperiSakset:
         print("Kiitos!")
         print(tuomari)
 
+    @property
+    def peli_paattynyt(self):
+        return self.voittaja is not None
+
+    @property
+    def voittaja(self):
+        if self.tuomari.ekan_pisteet >= self.VOITTOJEN_TARVE:
+            return "eka"
+        if self.tuomari.tokan_pisteet >= self.VOITTOJEN_TARVE:
+            return "toka"
+        return None
+
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
+        if self.peli_paattynyt:
+            raise ValueError("Peli on jo päättynyt.")
+
         if not self._onko_ok_siirto(ekan_siirto):
             raise ValueError("Ensimmäisen pelaajan siirron pitää olla k, p tai s.")
 

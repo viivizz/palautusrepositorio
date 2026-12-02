@@ -74,6 +74,10 @@ def uusi_peli():
         return redirect(url_for("etusivu"))
 
     _siivoa_vanhentuneet_pelit()
+    vanha_peli_id = session.get("peli_id")
+    if vanha_peli_id is not None:
+        PELIT.pop(vanha_peli_id, None)
+
     peli_id = secrets.token_urlsafe(24)
     PELIT[peli_id] = Pelitila(peli=peli, pelimuoto=pelimuoto)
     session["peli_id"] = peli_id
