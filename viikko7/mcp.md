@@ -1,0 +1,8 @@
+MCP-palvelimen käyttö sujui hyvin, vaikka alkuun oli hieman hankaluuksia saada se käyntiin. Olin vahingossa unohtanut avata kivi-paperi-sakset kansion omana workspacenaan, jonka takia en aluksi saanut sitä toimimaan. Lopulta se kuitenkin toimi oikein ja agentti onnistui testaamaan sitä halutulla tavalla. Agentti löysi yhden pienen käyttöliittymäongelman, kun selaimelta pyydettiin `/favicon.ico`, se palautti 404-virheen. Tämä ei kuitenkaan vaikuttanut sovelluksen toiminnallisuuteen, joten sivuutin sen.
+
+Lisäksi skillsien testaamisen yhteydessä selaimen käynnistyksen kanssa oli ongelma, koska Playwrightin selain oli jo käytössä. Agentti kuitenkin ratkaisi ongelman integroiidulla selaimella, jonka jälkeen testaus onnistui.
+
+Agentti otti skillsin käyttöön ilman erillistä pyyntöä. Uskon, että tähän vaikutti erityisesti kuvauksen kohta, jossa kerroin, että skillsiä käytetään aina, kun sovelluksen käyttöliittymää testataan tai, kun sitä on muutettu.
+Tämän jälkeen tein pienen muutoksen käyttöliittymään vaihtamalla selaimen välilehden otsikon muotoon "Kivi, paperi ja sakset". Agentti testasi tämän muutoksen selaimessa ja uusi otsikko näkyi oikein sekä testit menivät läpi.
+
+Skills sopii mielestäni useasti toistuvaan tehtävään, kuten tässä tapauksessa käyttöliittymän testaamiseen. Se sisältää tehtävän suorittamiseen tarvittavat ohjeet, jolloin agentti voi aina ladata sen tarvittaessa ja toimia sen ohjeiden mukaan, jolloin ohjeita ei tarvitse aina kirjoittaa uudelleen vaan ne voi olla yhdessä tiedostossa jo valmiina. Prompt-tiedosto sen sijaan sopii tietyn tehtävän käynnistämiseen valmiilla ohjeella, kuten projektin koodikatselmoinnin käynnistäminen. Ohjetiedosto, kuten AGENTS.md, sopii projektin yleisten sääntöjen ja toimintamallien määrittelyyn.
